@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,height=device-height,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Dhaka Block World</title>
+<style>
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#071421;font-family:Trebuchet MS,system-ui,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}
+#hud{position:fixed;inset:0;pointer-events:none;color:white;text-shadow:0 2px 3px #000}.top{position:absolute;top:16px;left:16px;display:flex;gap:10px}.brand{background:rgba(7,20,33,.82);border:2px solid #4ee39a;border-radius:14px;padding:8px 12px;font-weight:900}.brand span{color:#62df91}.pill{background:rgba(7,20,33,.82);border-radius:12px;padding:8px 12px;font-weight:800;border:1px solid rgba(255,255,255,.18)}
+#mission{position:absolute;top:16px;right:16px;width:min(270px,38vw);background:rgba(7,20,33,.88);border-left:4px solid #ffcc37;border-radius:12px;padding:11px 14px}.mission-title{font-size:11px;text-transform:uppercase;color:#ffda6a;letter-spacing:1.4px}.mission-name{font-weight:900;margin:3px 0}.mission-progress{height:7px;background:#263746;border-radius:99px;overflow:hidden}.mission-progress i{display:block;height:100%;width:0;background:#57df91;transition:.25s}
+#crosshair{position:absolute;left:50%;top:50%;width:16px;height:16px;margin:-8px;border:2px solid rgba(255,255,255,.7);border-radius:50%}#crosshair:after{content:'';position:absolute;width:4px;height:4px;border-radius:50%;background:white;left:4px;top:4px}
+#health{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);width:220px;background:rgba(7,20,33,.88);border-radius:13px;padding:8px 10px}.bar{height:9px;background:#263746;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5252,#ffb12b,#65df91)}.health-label{font-size:11px;text-align:center;margin-top:4px;font-weight:900}
+#prompt{position:absolute;left:50%;bottom:80px;transform:translateX(-50%);background:#111e28dd;border:1px solid #fff5;border-radius:8px;padding:7px 11px;font-weight:900;display:none}
+#start{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(35,109,91,.52),rgba(3,10,18,.94));pointer-events:auto}.card{width:min(520px,calc(100% - 30px));text-align:center;color:white}.logo{font-size:clamp(38px,8vw,74px);font-weight:1000;line-height:.88;text-transform:uppercase;letter-spacing:-3px;text-shadow:0 7px 0 #132734}.logo em{display:block;color:#62df91;font-style:normal;-webkit-text-stroke:1px white}.tag{margin:20px 0 16px;color:#e7fff4;font-weight:800}.play{border:0;border-radius:13px;background:#ffcc37;color:#1c2a2e;font-size:20px;font-weight:1000;padding:15px 35px;box-shadow:0 6px 0 #ca8b1c;cursor:pointer}.play:active{transform:translateY(4px);box-shadow:0 2px 0 #ca8b1c}.help{margin-top:18px;font-size:12px;color:#bad0c9}.flag{display:inline-block;width:28px;height:18px;background:linear-gradient(90deg,#126d3c 0 100%);vertical-align:-3px;border-radius:3px;position:relative;margin:0 5px}.flag:after{content:'';position:absolute;width:8px;height:8px;border-radius:50%;background:#ef233c;left:10px;top:5px}
+#joystick{display:none;position:absolute;width:112px;height:112px;border:2px solid rgba(255,255,255,.22);background:rgba(10,25,35,.36);border-radius:50%;bottom:28px;left:22px;pointer-events:auto}#stick{position:absolute;width:48px;height:48px;left:32px;top:32px;border-radius:50%;background:rgba(255,255,255,.45);border:2px solid white}#jump{display:none;position:absolute;right:26px;bottom:40px;width:78px;height:78px;border-radius:50%;border:2px solid rgba(255,255,255,.5);background:rgba(99,220,147,.5);color:white;font-weight:1000;font-size:14px;pointer-events:auto}
+#toast{position:absolute;top:90px;left:50%;transform:translateX(-50%) translateY(-20px);background:#f6c94e;color:#17232a;border-radius:9px;padding:9px 14px;font-weight:1000;opacity:0;transition:.3s}#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+@media(pointer:coarse),(max-width:800px){#joystick,#jump{display:block}.top{top:8px;left:8px}.brand{font-size:13px}.pill{font-size:12px}#mission{top:8px;right:8px;width:180px;font-size:12px}#crosshair{display:none}#health{bottom:8px;width:150px}}
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<div id="hud">
+  <div class="top"><div class="brand"><span>BD</span> BLOCK WORLD</div><div class="pill">★ <b id="coins">0</b></div></div>
+  <div id="mission"><div class="mission-title">Daily Mission</div><div class="mission-name" id="missionName">Find 10 rickshaw coins</div><div class="mission-progress"><i id="progress"></i></div></div>
+  <div id="crosshair"></div>
+  <div id="prompt"></div>
+  <div id="health"><div class="bar"><i id="hp"></i></div><div class="health-label">ENERGY <span id="hpText">100</span></div></div>
+  <div id="toast">MISSION COMPLETE! +100</div>
+  <div id="joystick"><div id="stick"></div></div><button id="jump">JUMP</button>
+</div>
+<div id="start"><div class="card"><div class="logo">DHAKA <em>BLOCK WORLD</em></div><div class="tag">Explore the city • Ride the rickshaw • Save the blocks</div><button class="play" id="play">PLAY NOW</button><div class="help">WASD / ARROWS to move • Mouse to look • E to interact • SPACE to jump</div></div></div>
+<script>
+(()=>{'use strict';
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,DPR,last=0,time=0,started=false,paused=false;
+function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;canvas.style.width=W+'px';canvas.style.height=H+'px';ctx.setTransform(DPR,0,0,DPR,0,0)}addEventListener('resize',resize);resize();
+const rand=(a,b)=>a+Math.random()*(b-a),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const keys={},coins=[],trees=[],people=[],rickshaws=[],cars=[];
+let player={x:0,z:8,y:0,vy:0,angle:0,pitch:-.12,hp:100,coins:0,missionDone:false};
+function addWorld(){
+  for(let i=-9;i<=9;i++){
+    for(let j=-9;j<=9;j++){
+      if(Math.abs(i)>5&&Math.abs(j)>5&&Math.random()<.28){trees.push({x:i*3,z:j*3,s:rand(.8,1.3)})}
+    }
+  }
+  for(let i=0;i<30;i++)coins.push({x:rand(-22,22),z:rand(-22,22),got:false,spin:rand(0,6)});
+  people.push({x:-8,z:-2,c:'#f33a52',n:'Shop keeper'},{x:12,z:-10,c:'#ffc44d',n:'Driver'},{x:-15,z:11,c:'#4d91ff',n:'Block hero'});
+  rickshaws.push({x:-4,z:-14,c:'#efcf34',tilt:.2},{x:17,z:6,c:'#39b7ce',tilt:-.1});
+  for(let i=0;i<8;i++)cars.push({x:-24+i*7,z:i%2?-20:20,c:i%3?'#e44d5c':'#e7ecf1',d:i%2?1:-1});
+}
+addWorld();
+const buildings=[];
+for(let ix=-5;ix<=5;ix+=2)for(let iz=-5;iz<=5;iz+=2){if(Math.abs(ix)<2&&Math.abs(iz)<2)continue;buildings.push({x:ix*4,z:iz*4,w:5,h:rand(5,12),c:['#d87d67','#dbb56b','#7aa69a','#b7a0b8'][Math.floor(rand(0,4))]})}
+function project(x,y,z){const dx=x-player.x,dz=z-player.z,cy=Math.cos(player.angle),sy=Math.sin(player.angle);let rx=dx*cy-dz*sy,rz=dx*sy+dz*cy;if(rz<.15)return null;const f=Math.min(W,H)*.78;return{x:W/2+(rx/rz)*f,y:H*.58+(y/rz)*f+player.pitch*H*(0.15+rz*.02),scale:f/rz}}
+function poly(points,fill){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.closePath();ctx.fillStyle=fill;ctx.fill()}
+function box(x,y,z,w,h,d,c){const p=[project(x-w/2,y,z-d/2),project(x+w/2,y,z-d/2),project(x+w/2,y+h,z-d/2),project(x-w/2,y+h,z-d/2),project(x-w/2,y,z+d/2),project(x+w/2,y,z+d/2),project(x+w/2,y+h,z+d/2),project(x-w/2,y+h,z+d/2)].map(p=>p);if(p.some(v=>!v))return;poly([p[0],p[1],p[2],p[3]],c);poly([p[1],p[5],p[6],p[2]],shade(c,-.12));poly([p[4],p[0],p[3],p[7]],shade(c,.06));poly([p[3],p[2],p[6],p[7]],shade(c,.18))}
+function shade(hex,a){let n=parseInt(hex.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;let f=v=>clamp(Math.round(v*(1+a)),0,255);return`rgb(${f(r)},${f(g)},${f(b)})`}
+function drawGround(){let horizon=H*.58;ctx.fillStyle='#77b9dc';ctx.fillRect(0,0,W,horizon);ctx.fillStyle='#dbefff';ctx.fillRect(0,0,W,horizon*.68);ctx.fillStyle='#87aa6d';ctx.fillRect(0,horizon,W,H-horizon);
+// roads and rivers
+ctx.save();ctx.beginPath();ctx.moveTo(W*.5,horizon);ctx.lineTo(W*.25,H);ctx.lineTo(W*.75,H);ctx.closePath();ctx.fillStyle='#65727a';ctx.fill();ctx.restore();ctx.fillStyle='#e9bd69';ctx.fillRect(W*.44,horizon, W*.12,H-horizon);
+// river lane at side
+const rr=project(-24,0,0);if(rr)ctx.fillStyle='#3a9eb8';// perspective handled via objects
+}
+function drawBlocks(){
+ const items=[];
+ buildings.forEach(b=>items.push({d:dist(b.x,b.z),f:()=>{box(b.x,0,b.z,b.w,b.h,b.w,b.c);for(let yy=2;yy<b.h-1;yy+=3)for(let xx=b.x-b.w*.38;xx<b.x+b.w*.38;xx+=2.2)if(yy<8||Math.floor(xx*10)%2===0)box(xx,yy,b.z-b.w/2-.02,.8,1.2,.08,'#6fabc0')}}));
+ trees.forEach(t=>items.push({d:dist(t.x,t.z),f:()=>{box(t.x,0,t.z,.45*t.s,2*t.s,.45*t.s,'#75513a');box(t.x,1.7*t.s,t.z,1.8*t.s,1.8*t.s,1.8*t.s,'#347a42');box(t.x,2.8*t.s,t.z,1.25*t.s,1.15*t.s,1.25*t.s,'#55a84e')}}));
+ coins.forEach(c=>{if(!c.got)items.push({d:dist(c.x,c.z),f:()=>{c.spin+=.04;box(c.x,1+Math.sin(c.spin)*.18,c.z,.55,.55,.14,'#ffc93b')}})});
+ people.forEach(p=>items.push({d:dist(p.x,p.z),f:()=>drawPerson(p.x,p.z,p.c)}));
+ rickshaws.forEach(r=>items.push({d:dist(r.x,r.z),f:()=>drawRickshaw(r.x,r.z,r.c)}));
+ cars.forEach(v=>items.push({d:dist(v.x,v.z),f:()=>drawCar(v.x,v.z,v.c)}));
+ items.sort((a,b)=>b.d-a.d).forEach(i=>i.f());
+}
+function drawPerson(x,z,c){box(x,0,z,.65,1.5,.65,c);box(x,1.55,z,.7,.7,.7,'#b86f45');box(x-.18,.0,z-.55,.22,1.1,.22,'#26384a');box(x+.18,.0,z-.55,.22,1.1,.22,'#26384a')}
+function drawRickshaw(x,z,c){box(x,0,z,2.2,.7,1.5,c);box(x,1.1,z,1.9,.7,1.35,'#f1d96a');box(x,1.75,z,.18,.8,.18,'#4a3b2d');box(x+.9,0,z-.82,.18,1.1,.18,'#4a3b2d');box(x-.9,0,z-.82,.18,1.1,.18,'#4a3b2d');box(x,1.65,z-.7,.55,.55,.55,'#b86f45')}
+function drawCar(x,z,c){box(x,0,z,2.8,.7,1.5,c);box(x,0.65,z,1.7,.8,1.3,c);box(x,.65,z-.66,1.2,.55,.05,'#75aabd');box(x,0,z-.78,.55,.45,.1,'#20252a')}
+function dist(x,z){return Math.hypot(x-player.x,z-player.z)}
+function loop(t){if(!last)last=t;let dt=Math.min(.033,(t-last)/1000);last=t;if(started&&!paused)update(dt);draw();requestAnimationFrame(loop)}
+function draw(){ctx.clearRect(0,0,W,H);drawGround();drawBlocks();}
+function update(dt){let move=0,strafe=0;if(keys.KeyW||keys.ArrowUp)move+=1;if(keys.KeyS||keys.ArrowDown)move-=1;if(keys.KeyA||keys.ArrowLeft)strafe-=1;if(keys.KeyD||keys.ArrowRight)strafe+=1;if(touchMove){move+=touchMove.y;strafe+=touchMove.x}const sp=touchMove?5:6.2,turn=keys.KeyQ?-.04:keys.KeyE?0.04:0;if(!keys.KeyE){} if(turn)player.angle+=turn;let len=Math.hypot(move,strafe);if(len){move/=len;strafe/=len;let nx=player.x+(Math.cos(player.angle)*move-Math.sin(player.angle)*strafe)*sp*dt,nz=player.z+(Math.sin(player.angle)*move+Math.cos(player.angle)*strafe)*sp*dt;if(Math.abs(nx)<26&&Math.abs(nz)<26){player.x=nx;player.z=nz}}player.vy-=18*dt;player.y+=player.vy*dt;if(player.y<0){player.y=0;player.vy=0}
+ coins.forEach(c=>{if(!c.got&&dist(c.x,c.z)<1.2){c.got=true;player.coins++;document.getElementById('coins').textContent=player.coins;document.getElementById('progress').style.width=Math.min(100,player.coins*10)+'%';if(player.coins>=10&&!player.missionDone){player.missionDone=true;document.getElementById('missionName').textContent='Mission complete!';let toast=document.getElementById('toast');toast.classList.add('show');setTimeout(()=>toast.classList.remove('show'),2500)}}});
+ cars.forEach(c=>{c.x+=c.d*2*dt;if(c.x>24)c.x=-24;if(c.x<-24)c.x=24;if(dist(c.x,c.z)<1.5){player.hp-=20*dt}});player.hp=Math.max(0,player.hp);document.getElementById('hp').style.width=player.hp+'%';document.getElementById('hpText').textContent=Math.ceil(player.hp);}
+addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Space'&&player.y===0)player.vy=7.2;if(e.code==='KeyE')interact()});addEventListener('keyup',e=>keys[e.code]=false);
+canvas.addEventListener('mousemove',e=>{if(document.pointerLockElement===canvas){player.angle+=e.movementX*.0022;player.pitch=clamp(player.pitch-e.movementY*.0018,-.35,.45)}});canvas.addEventListener('click',()=>{if(started&&matchMedia('(pointer:fine)').matches)canvas.requestPointerLock()});
+function interact(){let target=[...people,...rickshaws].sort((a,b)=>dist(a.x,a.z)-dist(b.x,b.z))[0];if(target&&dist(target.x,target.z)<3){const prompt=document.getElementById('prompt');prompt.textContent=target.n?`👋 ${target.n}: “Welcome to Dhaka!”`:'🚲 Rickshaw ready for a ride!';prompt.style.display='block';setTimeout(()=>prompt.style.display='none',2200)}}
+let touchMove=null,jx=0,jy=0,joy=document.getElementById('joystick'),stick=document.getElementById('stick');joy.addEventListener('pointerdown',e=>{joy.setPointerCapture(e.pointerId);joyMove(e)});joy.addEventListener('pointermove',e=>{if(e.buttons)joyMove(e)});joy.addEventListener('pointerup',()=>{touchMove=null;stick.style.transform='translate(0,0)'});function joyMove(e){let r=joy.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=e.clientX-cx,dy=e.clientY-cy,l=Math.hypot(dx,dy),m=Math.min(l,38);dx=dx/l*m||0;dy=dy/l*m||0;stick.style.transform=`translate(${dx}px,${dy}px)`;touchMove={x:dx/38,y:-dy/38}}
+document.getElementById('jump').addEventListener('pointerdown',()=>{if(player.y===0)player.vy=7.2});
+document.getElementById('play').addEventListener('click',()=>{started=true;document.getElementById('start').style.display='none';if(matchMedia('(pointer:fine)').matches)canvas.requestPointerLock()});
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
