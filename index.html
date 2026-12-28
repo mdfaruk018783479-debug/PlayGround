@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+  <title>NEON RUSH</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main id="game-shell">
+    <canvas id="game" aria-label="Neon Rush car racing game"></canvas>
+
+    <section id="hud" aria-live="polite">
+      <div class="hud-block position"><span>POSITION</span><strong><b id="position">1</b><small>/6</small></strong></div>
+      <div class="hud-block lap"><span>LAP</span><strong><b id="lap">1</b><small>/3</small></strong></div>
+      <div class="hud-block speed"><span>SPEED</span><strong><b id="speed">0</b><small>KM/H</small></strong></div>
+      <div class="nitro-wrap"><span>NITRO</span><div class="nitro-bar"><i id="nitroFill"></i></div></div>
+    </section>
+
+    <div id="countdown" class="countdown"></div>
+
+    <section id="overlay" class="overlay visible">
+      <div class="panel">
+        <p class="eyebrow">MIDNIGHT CIRCUIT</p>
+        <h1>NEON <em>RUSH</em></h1>
+        <p class="subtitle">Race the grid. Own the night.</p>
+        <button id="startBtn" class="primary">START RACE <span>›</span></button>
+        <div class="controls"><b>WASD</b> / <b>ARROWS</b> to drive <i></i> <b>SHIFT</b> for nitro</div>
+      </div>
+    </section>
+
+    <section id="result" class="overlay">
+      <div class="panel result-panel">
+        <p id="resultEyebrow" class="eyebrow">RACE COMPLETE</p>
+        <h2 id="resultTitle">VICTORY</h2>
+        <p id="resultTime" class="result-time">01:24.321</p>
+        <button id="restartBtn" class="primary">RACE AGAIN <span>↻</span></button>
+      </div>
+    </section>
+
+    <div id="touchControls" aria-label="Touch controls">
+      <div class="touch-steer">
+        <button id="leftBtn" aria-label="Steer left">‹</button>
+        <button id="rightBtn" aria-label="Steer right">›</button>
+      </div>
+      <button id="nitroBtn" class="touch-nitro" aria-label="Use nitro">N₂O</button>
+    </div>
+  </main>
+  <script src="game.js"></script>
+</body>
+</html>

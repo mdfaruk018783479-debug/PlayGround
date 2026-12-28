@@ -1,0 +1,39 @@
+:root { --cyan:#20f2ff; --pink:#ff2c91; --orange:#ff8a32; --ink:#070b18; }
+* { box-sizing:border-box; }
+html, body { width:100%; height:100%; margin:0; overflow:hidden; background:#050817; }
+body { font-family:Arial, Helvetica, sans-serif; color:white; user-select:none; }
+#game-shell { position:relative; width:100%; height:100%; min-height:420px; overflow:hidden; background:#090d20; }
+canvas { width:100%; height:100%; display:block; }
+#hud { position:absolute; inset:22px 28px auto 28px; display:flex; align-items:flex-start; gap:16px; pointer-events:none; text-shadow:0 2px 12px #000; }
+.hud-block { min-width:82px; border-left:2px solid rgba(255,255,255,.18); padding-left:10px; }
+.hud-block span, .nitro-wrap > span { display:block; font-size:10px; letter-spacing:.22em; color:#b7c1dd; font-weight:800; margin-bottom:3px; }
+.hud-block strong { display:flex; align-items:flex-end; font-family:"Arial Black",Impact,sans-serif; line-height:1; }
+.hud-block strong b { font-size:31px; }
+.hud-block small { font-size:13px; color:#aeb9d5; margin:0 0 3px 4px; }
+.speed { margin-left:auto; text-align:right; border-right:2px solid rgba(255,255,255,.18); border-left:0; padding:0 10px 0 0; }
+.nitro-wrap { width:145px; margin:2px 0 0 6px; }
+.nitro-bar { height:8px; background:rgba(7,11,29,.75); border:1px solid rgba(117,224,255,.35); transform:skewX(-18deg); overflow:hidden; }
+.nitro-bar i { display:block; width:100%; height:100%; background:linear-gradient(90deg,#198cff,#40f7ff); box-shadow:0 0 12px #35cfff; }
+.overlay { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 45%,rgba(12,24,56,.28),rgba(3,6,18,.76)); opacity:0; visibility:hidden; transition:.25s ease; z-index:10; }
+.overlay.visible { opacity:1; visibility:visible; }
+.panel { width:min(500px,calc(100% - 40px)); text-align:center; padding:38px 28px 34px; background:linear-gradient(145deg,rgba(10,16,42,.92),rgba(4,7,22,.82)); border:1px solid rgba(110,191,255,.18); box-shadow:0 24px 80px rgba(0,0,0,.5), inset 0 1px rgba(255,255,255,.05); clip-path:polygon(5% 0,100% 0,95% 100%,0 100%); }
+.eyebrow { margin:0 0 6px; color:var(--cyan); font-size:11px; letter-spacing:.42em; font-weight:900; }
+h1 { margin:0; font-family:"Arial Black",Impact,sans-serif; font-size:clamp(46px,9vw,74px); line-height:.98; letter-spacing:-.055em; font-style:italic; text-shadow:4px 5px 0 rgba(0,0,0,.35); }
+h1 em { color:var(--pink); font-style:italic; }
+.subtitle { color:#bbc6df; margin:14px 0 28px; letter-spacing:.08em; }
+.primary { min-width:230px; height:52px; border:0; color:#07101e; background:linear-gradient(100deg,#21e0ff,#73fbde); font-weight:900; letter-spacing:.12em; font-size:13px; cursor:pointer; box-shadow:0 8px 28px rgba(25,226,255,.22); transform:skewX(-8deg); }
+.primary span { display:inline-block; margin-left:16px; font-size:22px; vertical-align:-2px; }
+.primary:hover { filter:brightness(1.12); transform:skewX(-8deg) translateY(-2px); }
+.controls { margin-top:21px; color:#7787a9; font-size:11px; }
+.controls b { color:#d8e3ff; }.controls i { display:inline-block; width:1px; height:10px; background:#53617e; margin:0 8px -2px; }
+.countdown { position:absolute; z-index:8; inset:0; display:flex; align-items:center; justify-content:center; font-family:"Arial Black",Impact,sans-serif; font-size:120px; font-style:italic; color:white; text-shadow:7px 7px 0 var(--pink),0 0 30px rgba(255,44,145,.7); opacity:0; pointer-events:none; }
+.countdown.pop { animation:countPop .7s ease-out; }
+@keyframes countPop { 0%{opacity:0;transform:scale(1.5)} 20%{opacity:1} 100%{opacity:0;transform:scale(.7)} }
+.result-panel h2 { margin:4px 0 2px; font-family:"Arial Black",Impact,sans-serif; font-size:55px; font-style:italic; color:white; }
+.result-time { color:var(--cyan); font-size:20px; letter-spacing:.14em; margin:8px 0 24px; }
+#touchControls { display:none; position:absolute; z-index:7; inset:auto 18px 22px; justify-content:space-between; align-items:flex-end; pointer-events:none; }
+.touch-steer { display:flex; gap:10px; }
+#touchControls button { pointer-events:auto; width:66px; height:66px; border-radius:50%; border:1px solid rgba(180,220,255,.32); background:rgba(8,16,38,.72); color:white; font-size:38px; backdrop-filter:blur(5px); box-shadow:0 6px 20px rgba(0,0,0,.28); }
+#touchControls .touch-nitro { width:76px; height:76px; color:#8dfaff; border-color:rgba(64,235,255,.55); font-size:14px; font-weight:900; }
+@media (hover:none),(pointer:coarse) { #touchControls { display:flex; } .controls { display:none; } }
+@media (max-width:700px) { #hud { inset:12px 10px auto; gap:7px; } .hud-block { min-width:58px; padding-left:6px; } .hud-block strong b { font-size:21px; } .hud-block span,.nitro-wrap>span { font-size:8px; } .nitro-wrap { width:82px; } .position { order:1 }.lap { order:2 }.speed { order:3 }.nitro-wrap { order:4 } }
