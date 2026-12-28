@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Bangladesh Travel Tour</title>
+  <style>
+    :root { --ink:#16243a; --green:#08795a; --red:#de4d43; --cream:#fffaf0; --gold:#f6b84a; }
+    * { box-sizing:border-box; }
+    html,body { margin:0; width:100%; height:100%; overflow:hidden; font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; color:var(--ink); background:#bfe0df; }
+    button { font:inherit; }
+    #app { position:relative; width:100%; height:100%; min-height:500px; overflow:hidden; }
+    .topbar { position:absolute; z-index:20; left:20px; right:20px; top:14px; height:68px; display:flex; align-items:center; gap:12px; }
+    .brand { height:68px; min-width:250px; display:flex; align-items:center; gap:10px; background:rgba(255,255,255,.96); border:2px solid #fff; border-radius:18px; padding:8px 15px 8px 9px; box-shadow:0 10px 30px rgba(21,59,74,.12); }
+    .flag { width:48px; height:48px; border-radius:13px; background:#16815d; position:relative; flex:none; }
+    .flag:after { content:""; position:absolute; width:19px; height:19px; border-radius:50%; background:#e95850; left:13px; top:14px; }
+    .brand strong { display:block; font-size:15px; letter-spacing:.2px; }.brand small { display:block; color:#71809a; font-size:11px; margin-top:2px; }
+    .stats { margin-left:auto; display:flex; gap:8px; }.pill { height:68px; min-width:116px; border-radius:18px; background:rgba(255,255,255,.96); border:2px solid #fff; display:flex; align-items:center; justify-content:center; gap:9px; box-shadow:0 10px 30px rgba(21,59,74,.12); }
+    .pill b { font-size:19px; }.pill small { display:block; color:#7b8798; font-size:10px; text-transform:uppercase; letter-spacing:.8px; }.pill .icon { width:36px; height:36px; border-radius:11px; display:grid; place-items:center; background:#fff4d6; font-size:19px; }
+    #world { position:absolute; inset:0; width:100%; height:100%; }
+    .route { fill:none; stroke:#fff; stroke-width:11; stroke-linecap:round; stroke-linejoin:round; opacity:.95; filter:drop-shadow(0 4px 4px rgba(44,112,102,.13)); }.route2 { fill:none; stroke:#88bda5; stroke-width:3; stroke-linecap:round; stroke-dasharray:9 13; }
+    .map-label { font-size:15px; fill:#44665e; font-weight:800; paint-order:stroke; stroke:#eef8f3; stroke-width:6px; stroke-linejoin:round; }
+    .node { cursor:pointer; }.node circle.outer { fill:#fff; stroke:#8bd2b7; stroke-width:5; }.node circle.inner { fill:#08795a; }.node.visited circle.outer { stroke:#f6c768; }.node.visited circle.inner { fill:#f5ae32; }.node.current circle.outer { stroke:#e95850; stroke-width:7; }.node.current circle.inner { fill:#e95850; }
+    .player { position:absolute; z-index:12; width:58px; height:58px; transform:translate(-50%,-50%); transition:left .55s cubic-bezier(.2,.75,.2,1),top .55s cubic-bezier(.2,.75,.2,1); pointer-events:none; filter:drop-shadow(0 8px 8px rgba(38,80,73,.23)); }
+    .player .body { position:absolute; left:12px; top:20px; width:34px; height:29px; border-radius:15px 15px 10px 10px; background:#de4d43; border:3px solid #fff; }.player .head { position:absolute; left:17px; top:6px; width:24px; height:24px; border-radius:50%; background:#f2b78e; border:3px solid #fff; }.player .cap { position:absolute; left:14px; top:2px; width:30px; height:14px; border-radius:15px 15px 5px 5px; background:#08795a; border:3px solid #fff; }
+    .quest { position:absolute; z-index:21; left:20px; bottom:20px; width:330px; min-height:134px; border-radius:21px; background:rgba(255,255,255,.97); box-shadow:0 12px 35px rgba(31,85,76,.15); border:2px solid #fff; padding:15px 18px; }
+    .quest-head { display:flex; align-items:center; justify-content:space-between; }.quest-head span { color:#08805e; font-size:11px; font-weight:900; letter-spacing:1.1px; }.quest-count { font-size:12px; color:#84909d; }.quest h2 { font-size:18px; margin:8px 0 5px; }.quest p { margin:0; color:#73808e; font-size:12px; line-height:1.45; }.progress { height:7px; background:#eaf0ec; border-radius:20px; margin-top:12px; overflow:hidden; }.progress i { display:block; height:100%; width:0; background:linear-gradient(90deg,#08795a,#54b98c); border-radius:20px; transition:width .4s; }
+    .controls { position:absolute; z-index:22; right:20px; bottom:20px; display:flex; flex-direction:column; gap:8px; }.round { width:52px; height:52px; border:0; border-radius:50%; background:rgba(255,255,255,.96); box-shadow:0 8px 24px rgba(31,85,76,.16); color:#08795a; font-size:22px; cursor:pointer; }.round:active { transform:scale(.94); }
+    .joystick { position:absolute; z-index:23; left:370px; bottom:28px; width:116px; height:116px; border-radius:50%; background:rgba(255,255,255,.28); border:2px solid rgba(255,255,255,.65); display:none; touch-action:none; }.stick { position:absolute; width:48px; height:48px; left:34px; top:34px; border-radius:50%; background:#fff; box-shadow:0 6px 16px rgba(44,94,84,.18); }
+    .modal { position:absolute; z-index:30; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(21,55,63,.26); backdrop-filter:blur(5px); }.modal.hidden { display:none; }.card { width:min(420px,calc(100% - 32px)); border-radius:26px; background:#fffdfa; padding:26px; text-align:center; box-shadow:0 24px 70px rgba(25,68,64,.25); border:2px solid #fff; }.card .emoji { width:86px; height:86px; display:grid; place-items:center; margin:-68px auto 12px; border-radius:24px; background:#08795a; color:#fff; font-size:47px; box-shadow:0 12px 28px rgba(8,121,90,.25); transform:rotate(-3deg); }.card h1 { margin:5px 0 7px; font-size:29px; }.card p { margin:0 auto 18px; max-width:320px; color:#788392; font-size:14px; line-height:1.55; }.primary { border:0; border-radius:14px; background:#08795a; color:#fff; height:52px; padding:0 24px; font-weight:900; cursor:pointer; box-shadow:0 9px 20px rgba(8,121,90,.2); }.primary:active { transform:translateY(2px); }.fact { display:flex; text-align:left; gap:12px; background:#f3f8f4; border-radius:15px; padding:12px; margin:14px 0 18px; }.fact b { font-size:24px; }.fact span { font-size:12px; color:#697987; line-height:1.4; }.toast { position:absolute; z-index:25; left:50%; top:98px; transform:translate(-50%,-20px); background:#183a34; color:#fff; border-radius:13px; padding:10px 15px; font-size:12px; font-weight:800; opacity:0; transition:.25s; }.toast.show { opacity:1; transform:translate(-50%,0); }
+    @media (max-width:760px) { .topbar { left:10px; right:10px; top:8px; height:58px; }.brand { height:58px; min-width:0; padding:6px; }.brand div:last-child { display:none; }.flag { width:46px;height:46px; }.stats { gap:5px; }.pill { height:58px; min-width:74px; border-radius:15px; }.pill .icon { width:30px;height:30px;font-size:16px; }.pill b { font-size:15px; }.pill small { display:none; }.quest { left:10px; bottom:10px; width:calc(100% - 76px); min-height:116px; padding:12px 14px; }.quest h2 { font-size:15px; }.quest p { font-size:11px; }.controls { right:10px; bottom:12px; }.round { width:48px;height:48px; }.joystick { display:block; left:10px; bottom:142px; width:108px;height:108px; }.stick { left:30px;top:30px; }.map-label { font-size:13px; } }
+  </style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+    <div class="brand"><div class="flag"></div><div><strong>Bangladesh Tour</strong><small>Discover the river nation</small></div></div>
+    <div class="stats"><div class="pill"><div class="icon">★</div><div><small>Score</small><b id="score">0</b></div></div><div class="pill"><div class="icon">◆</div><div><small>Places</small><b id="places">0/6</b></div></div></div>
+  </div>
+  <svg id="world" viewBox="0 0 1200 750" preserveAspectRatio="xMidYMid slice">
+    <defs><filter id="shadow"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-opacity=".12"/></filter></defs>
+    <rect width="1200" height="750" fill="#b9ddd8"/>
+    <path d="M0 0H1200V750H0Z" fill="#b9ddd8"/><path d="M0 520C130 490 210 550 330 525C460 495 520 400 650 430C790 462 830 540 960 490C1070 448 1110 390 1200 420V750H0Z" fill="#a9d2cc" opacity=".5"/>
+    <path d="M42 310C95 220 130 143 220 120C285 103 336 54 412 82C484 108 526 176 590 146C672 108 715 73 780 124C839 170 854 246 930 241C1020 235 1076 182 1145 208L1196 282L1155 367C1072 347 1018 387 944 372C866 356 831 300 750 322C673 343 635 397 552 367C470 337 423 278 330 306C244 331 187 390 104 367Z" fill="#8bc4a7" opacity=".75"/>
+    <path d="M105 380C180 348 230 378 289 354C362 324 420 260 505 284C594 309 615 375 691 360C785 342 822 276 912 303C1007 331 1054 392 1150 365L1180 433C1082 446 1024 432 938 413C854 395 790 449 710 433C631 417 595 379 516 411C417 451 337 487 248 448C177 417 137 439 72 430Z" fill="#9acb9f" opacity=".9"/>
+    <path d="M0 630C120 580 230 670 350 620C470 570 550 650 665 610C790 566 900 640 1010 600C1090 570 1150 590 1200 625V750H0Z" fill="#79a98e" opacity=".45"/>
+    <path d="M560 750C545 658 575 592 620 536C657 489 650 431 685 376C719 322 754 281 770 214" fill="none" stroke="#75aaa7" stroke-width="18" opacity=".65"/>
+    <path d="M585 750C576 662 609 610 651 552C688 501 681 438 713 390C747 338 782 289 797 215" fill="none" stroke="#e4f3ef" stroke-width="5" opacity=".9"/>
+    <path d="M560 750C545 658 575 592 620 536C657 489 650 431 685 376C719 322 754 281 770 214" class="route2"/>
+    <g fill="#6ca58f" opacity=".45"><circle cx="170" cy="170" r="15"/><circle cx="196" cy="192" r="12"/><circle cx="1000" cy="260" r="18"/><circle cx="1028" cy="278" r="12"/><circle cx="358" cy="420" r="13"/><circle cx="390" cy="440" r="16"/><circle cx="870" cy="520" r="14"/></g>
+    <path d="M300 560C350 522 410 540 470 500S590 470 650 430" class="route"/><path d="M300 560C350 522 410 540 470 500S590 470 650 430" class="route2"/>
+    <path d="M650 430C710 390 745 330 790 280S875 250 930 215" class="route"/><path d="M650 430C710 390 745 330 790 280S875 250 930 215" class="route2"/>
+    <path d="M930 215C980 200 1015 225 1050 260" class="route"/><path d="M930 215C980 200 1015 225 1050 260" class="route2"/>
+    <g id="nodes"></g>
+  </svg>
+  <div id="player" class="player"><div class="cap"></div><div class="head"></div><div class="body"></div></div>
+  <div class="quest"><div class="quest-head"><span>CURRENT JOURNEY</span><b class="quest-count" id="questCount">1 / 6</b></div><h2 id="questTitle">Dhaka → Cox’s Bazar</h2><p id="questText">Travel south to the world’s longest natural sea beach.</p><div class="progress"><i id="progress"></i></div></div>
+  <div class="joystick" id="joystick"><div class="stick" id="stick"></div></div>
+  <div class="controls"><button class="round" id="sound" aria-label="Toggle sound">♪</button><button class="round" id="reset" aria-label="Restart">↻</button></div>
+  <div class="toast" id="toast">Place discovered!</div>
+  <div class="modal" id="modal"><div class="card"><div class="emoji" id="modalEmoji">🇧🇩</div><h1 id="modalTitle">Welcome to Bangladesh</h1><p id="modalText">Take a colorful journey from the capital to the sea, then into the green hills.</p><div class="fact"><b id="factIcon">✦</b><span id="factText"><strong>6 famous places</strong><br>Collect every stop to complete the grand tour.</span></div><button class="primary" id="start">Start the journey</button></div></div>
+</div>
+<script>
+const places=[
+ {name:'Dhaka',sub:'The lively capital',x:300,y:560,emoji:'🛺',fact:'Dhaka is one of the world’s most vibrant river cities, famous for rickshaws and old Dhaka cuisine.'},
+ {name:'Cox’s Bazar',sub:'Endless sea beach',x:650,y:430,emoji:'🌊',fact:'Cox’s Bazar is home to the world’s longest natural sandy sea beach, stretching about 120 kilometres.'},
+ {name:'Sajek Valley',sub:'Queen of the hills',x:790,y:280,emoji:'⛰️',fact:'Sajek Valley sits among the rolling hills of Rangamati, often floating above a sea of clouds.'},
+ {name:'Sylhet',sub:'Tea garden country',x:930,y:215,emoji:'🍃',fact:'Sylhet is known for emerald tea gardens, waterfalls and the tranquil Ratargul swamp forest.'},
+ {name:'Sundarbans',sub:'Mangrove wilderness',x:470,y:500,emoji:'🐅',fact:'The Sundarbans is the largest mangrove forest on Earth and a vital habitat for the Royal Bengal tiger.'},
+ {name:'Saint Martin’s',sub:'Coral island',x:1050,y:260,emoji:'🐚',fact:'Saint Martin’s is Bangladesh’s only coral island and a quiet haven for clear water and marine life.'}
+];
+let index=0, score=0, visited=new Set(), active=false, audio=true;
+const svgns='http://www.w3.org/2000/svg', nodes=document.getElementById('nodes'), player=document.getElementById('player'), modal=document.getElementById('modal');
+places.forEach((p,i)=>{ const g=document.createElementNS(svgns,'g'); g.setAttribute('class','node'+(i===0?' current':'')); g.setAttribute('transform',`translate(${p.x} ${p.y})`); g.dataset.i=i; g.innerHTML=`<circle class="outer" r="25"/><circle class="inner" r="10"/><text class="map-label" x="0" y="43" text-anchor="middle">${p.name}</text>`; g.addEventListener('click',()=>travel(i)); nodes.appendChild(g); });
+function pos(){ const r=document.getElementById('world').getBoundingClientRect(), p=places[index]; player.style.left=(r.left+r.width*p.x/1200)+'px'; player.style.top=(r.top+r.height*p.y/750)+'px'; }
+function travel(i){ if(!active)return; if(i===index)return; if(i===index+1 || i===0){ index=i; pos(); discover(i); } else { toast('Follow the dotted route!'); } }
+function discover(i){ visited.add(i); document.querySelectorAll('.node')[i].classList.add('visited','current'); document.querySelectorAll('.node').forEach((n,j)=>{if(j!==i)n.classList.remove('current')}); score+=100; document.getElementById('score').textContent=score; document.getElementById('places').textContent=visited.size+'/6'; document.getElementById('progress').style.width=(visited.size/6*100)+'%'; document.getElementById('questCount').textContent=(i+1)+' / 6'; document.getElementById('questTitle').textContent=places[i].name+' — '+places[i].sub; document.getElementById('questText').textContent=places[i].fact; toast(places[i].emoji+' '+places[i].name+' discovered!'); if(visited.size===6) setTimeout(win,700); }
+function toast(t){ const el=document.getElementById('toast'); el.textContent=t; el.classList.add('show'); clearTimeout(el.timer); el.timer=setTimeout(()=>el.classList.remove('show'),1800); }
+function win(){ active=false; document.getElementById('modalEmoji').textContent='🏆'; document.getElementById('modalTitle').textContent='Grand tour complete!'; document.getElementById('modalText').textContent=`You explored all 6 stops and collected ${score} points. What an incredible journey across Bangladesh!`; document.getElementById('factIcon').textContent='★'; document.getElementById('factText').innerHTML='<strong>Explorer rank: Golden Compass</strong><br>Bangladesh is ready for your next adventure.'; document.getElementById('start').textContent='Play again'; modal.classList.remove('hidden'); }
+function start(){ modal.classList.add('hidden'); active=true; visited=new Set([0]); index=0; score=0; document.getElementById('score').textContent='0'; document.getElementById('places').textContent='1/6'; document.querySelectorAll('.node').forEach((n,i)=>n.classList.toggle('visited',i===0)); document.querySelectorAll('.node').forEach((n,i)=>n.classList.toggle('current',i===0)); document.getElementById('progress').style.width='16.66%'; pos(); toast('Choose the next glowing stop!'); }
+document.getElementById('start').addEventListener('click',()=>{ if(!modal.classList.contains('hidden')&&document.getElementById('start').textContent==='Play again') location.reload(); else start(); });
+document.getElementById('reset').addEventListener('click',()=>location.reload()); document.getElementById('sound').addEventListener('click',e=>{audio=!audio;e.currentTarget.textContent=audio?'♪':'×';});
+window.addEventListener('resize',pos);
+// Linear keyboard movement changes highlighted route stops
+window.addEventListener('keydown',e=>{ if(!active)return; if(['ArrowRight','ArrowDown',' '].includes(e.key)){e.preventDefault();travel(index+1<places.length?index+1:index);} if(['ArrowLeft','ArrowUp','Backspace'].includes(e.key)){e.preventDefault();travel(index-1>=0?index-1:index);} });
+// Touch joystick nudges toward the next stop
+const joy=document.getElementById('joystick'), stick=document.getElementById('stick'); let dragging=false; function stickMove(ev){if(!dragging)return;const r=joy.getBoundingClientRect(),t=ev.touches?ev.touches[0]:ev,cx=r.left+r.width/2,cy=r.top+r.height/2;let dx=t.clientX-cx,dy=t.clientY-cy;const m=Math.hypot(dx,dy),lim=34;if(m>lim){dx=dx/m*lim;dy=dy/m*lim}stick.style.transform=`translate(${dx}px,${dy}px)`;if(m>20){dragging=false;stick.style.transform='';travel(index+1<places.length?index+1:index)}}joy.addEventListener('pointerdown',e=>{dragging=true;joy.setPointerCapture(e.pointerId);stickMove(e)});joy.addEventListener('pointermove',stickMove);joy.addEventListener('pointerup',()=>{dragging=false;stick.style.transform=''});
+pos();
+</script>
+</body>
+</html>
