@@ -32,5 +32,8 @@ let last=performance.now(),gameTime=0;function animate(now){requestAnimationFram
 // day cycle
 const phase=(gameTime*.018)%1;const ang=phase*Math.PI*2,sunH=Math.sin(ang);sun.position.set(Math.cos(ang)*35,sunH*45+10,18);sun.intensity=Math.max(.08, sunH*.55+.15);hemi.intensity=.35+Math.max(0,sunH)*1.1;const sky=new THREE.Color().setHSL(.58,.65,.55+sunH*.25);scene.background=sky;scene.fog.color.copy(sky);
 for(let i=scene.children.length-1;i>=0;i--)if(scene.children[i].userData.life){scene.children[i].userData.life-=dt;scene.children[i].position.add(scene.children[i].userData.v);scene.children[i].userData.v.y-=.008;if(scene.children[i].userData.life<=0)scene.remove(scene.children[i])}
-document.querySelector('#pos').textContent=`XYZ ${Math.round(camera.position.x)} ${Math.round(camera.position.y)} ${Math.round(camera.position.z)};const hour=8+(gameTime*.05)%24;document.querySelector('#time').textContent=`Day ${1+Math.floor(gameTime/480)} · ${String(Math.floor(hour)).padStart(2,'0')}:${String(Math.floor((hour%1)*60)).padStart(2,'0')}`;renderer.render(scene,camera)}requestAnimationFrame(animate);
+document.querySelector('#pos').textContent=`XYZ ${Math.round(camera.position.x)} ${Math.round(camera.position.y)} ${Math.round(camera.position.z)}`;
+const hour=8+(gameTime*.05)%24;
+document.querySelector('#time').textContent=`Day ${1+Math.floor(gameTime/480)} · ${String(Math.floor(hour)).padStart(2,'0')}:${String(Math.floor((hour%1)*60)).padStart(2,'0')}`;
+renderer.render(scene,camera)}requestAnimationFrame(animate);
 addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
