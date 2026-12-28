@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>Bangladesh Blocks</title>
+  <style>
+    :root { --ink:#162514; --cream:#f5edcf; --green:#087c52; --red:#de4a43; --gold:#f6c84a; }
+    * { box-sizing:border-box; } html,body { width:100%; height:100%; margin:0; overflow:hidden; }
+    body { font-family:Impact,"Arial Black",sans-serif; background:#8ed0df; color:var(--ink); }
+    canvas { position:absolute; inset:0; width:100%; height:100%; display:block; image-rendering:auto; }
+    #hud { position:absolute; inset:0; pointer-events:none; z-index:5; }
+    #topbar { position:absolute; top:18px; left:20px; right:20px; display:flex; align-items:flex-start; justify-content:space-between; }
+    .brand { background:var(--cream); border:4px solid var(--ink); border-radius:10px; box-shadow:6px 6px 0 rgba(22,37,20,.22); padding:8px 12px 6px; line-height:.82; transform:rotate(-1deg); }
+    .brand b { display:block; font-size:24px; letter-spacing:-1px; } .brand span { color:var(--green); font-size:13px; letter-spacing:2px; }
+    .stats { display:flex; gap:8px; }.stat { min-width:92px; background:var(--cream); border:3px solid var(--ink); border-radius:8px; box-shadow:4px 4px 0 rgba(22,37,20,.18); padding:7px 9px; }
+    .stat label { display:block; font-size:10px; letter-spacing:1.5px; } .bar { margin-top:4px; height:9px; background:#d6d0b2; border:2px solid var(--ink); border-radius:10px; overflow:hidden; }.fill { height:100%; width:100%; background:var(--green); transition:.2s; }.fill.red { background:var(--red); }
+    #task { position:absolute; left:20px; bottom:105px; width:230px; background:var(--cream); border:4px solid var(--ink); border-radius:12px; box-shadow:7px 7px 0 rgba(22,37,20,.18); padding:10px 12px; }
+    #task h3 { margin:0 0 7px; font-size:13px; letter-spacing:1.5px; color:var(--red); } #task p { margin:0 0 8px; font-family:Arial,sans-serif; font-weight:900; font-size:13px; line-height:1.25; }
+    #objective { height:7px; background:#d6d0b2; border:2px solid var(--ink); border-radius:10px; overflow:hidden; } #objective i { display:block; height:100%; background:var(--gold); width:0%; transition:.25s; }
+    #crosshair { position:absolute; left:50%; top:50%; width:22px; height:22px; transform:translate(-50%,-50%); } #crosshair:before,#crosshair:after { content:""; position:absolute; background:rgba(255,255,255,.95); box-shadow:0 0 2px #000; } #crosshair:before { width:3px; height:22px; left:9px; } #crosshair:after { height:3px; width:22px; top:9px; }
+    #hotbar { position:absolute; left:50%; bottom:18px; transform:translateX(-50%); display:flex; gap:6px; pointer-events:auto; }
+    .slot { width:64px; height:64px; border:4px solid var(--ink); border-radius:9px; background:var(--cream); box-shadow:4px 4px 0 rgba(22,37,20,.25); position:relative; font-family:Arial,sans-serif; font-weight:900; text-align:center; padding-top:38px; font-size:11px; cursor:pointer; }
+    .slot.active { border-color:#fff; outline:4px solid var(--gold); transform:translateY(-5px); } .slot kbd { position:absolute; top:-10px; left:-8px; width:21px; height:21px; background:var(--ink); color:#fff; border-radius:50%; font-size:11px; line-height:21px; }.cube { position:absolute; top:9px; left:22px; width:20px; height:20px; border:3px solid var(--ink); }.cube.grass{background:#69a94e}.cube.wood{background:#96683c}.cube.stone{background:#7d8990}.cube.brick{background:#c75b42}.cube.leaf{background:#1d7b45}
+    #start { position:absolute; z-index:10; inset:0; display:flex; align-items:center; justify-content:center; background:rgba(68,151,168,.28); backdrop-filter:blur(3px); } .card { width:min(510px,calc(100% - 30px)); background:var(--cream); border:5px solid var(--ink); border-radius:18px; box-shadow:12px 12px 0 rgba(22,37,20,.28); padding:26px 28px 24px; text-align:center; }.card h1 { margin:0; font-size:52px; line-height:.86; letter-spacing:-3px; }.card h1 span { color:var(--green); }.card .flag { display:inline-flex; width:62px; height:38px; margin:12px 0 8px; border:3px solid var(--ink); background:var(--green); align-items:center; justify-content:center; border-radius:4px; }.flag i { width:22px; height:22px; border-radius:50%; background:#ef4a50; }.card p { font-family:Arial,sans-serif; font-weight:800; line-height:1.35; }.card button { border:4px solid var(--ink); border-radius:9px; background:var(--red); color:#fff; font:24px Impact,"Arial Black",sans-serif; padding:12px 34px; cursor:pointer; box-shadow:5px 5px 0 var(--ink); }.card button:active { transform:translate(4px,4px); box-shadow:1px 1px 0 var(--ink); }.card small { display:block; margin-top:12px; font-family:Arial,sans-serif; }
+    #toast { position:absolute; left:50%; top:90px; transform:translateX(-50%) translateY(-20px); background:var(--cream); border:3px solid var(--ink); border-radius:8px; padding:8px 14px; opacity:0; transition:.25s; font-size:14px; } #toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+    #touch { display:none; position:absolute; z-index:7; inset:0; pointer-events:none; } .stick { position:absolute; left:20px; bottom:35px; width:110px; height:110px; border:3px solid rgba(255,255,255,.7); border-radius:50%; background:rgba(22,37,20,.12); pointer-events:auto; }.stick i { position:absolute; left:35px; top:35px; width:40px; height:40px; border-radius:50%; background:rgba(245,237,207,.8); border:3px solid var(--ink); }.actions { position:absolute; right:18px; bottom:24px; display:flex; gap:10px; pointer-events:auto; }.actions b { width:58px; height:58px; border:3px solid var(--ink); border-radius:50%; background:var(--cream); display:grid; place-items:center; font-size:14px; }
+    @media(max-width:700px),(pointer:coarse) { #touch{display:block} #task{bottom:145px; width:190px} #hotbar{bottom:4px} .slot{width:54px;height:54px}.slot kbd{display:none}.stats{display:none}.brand b{font-size:18px}.brand span{font-size:10px}.slot{font-size:9px}.cube{left:17px}.card h1{font-size:43px} }
+  </style>
+</head>
+<body>
+  <canvas id="game"></canvas>
+  <div id="hud">
+    <div id="topbar"><div class="brand"><b>BANGLA BLOCKS</b><span>BLOCK BY BLOCK</span></div><div class="stats"><div class="stat"><label>HEALTH</label><div class="bar"><div id="health" class="fill red"></div></div></div><div class="stat"><label>STAMINA</label><div class="bar"><div id="stamina" class="fill"></div></div></div></div></div>
+    <div id="task"><h3>MISSION 01</h3><p id="taskText">Build 8 blocks around the village</p><div id="objective"><i id="progress"></i></div></div>
+    <div id="crosshair"></div>
+    <div id="toast">Block placed!</div>
+    <div id="hotbar">
+      <div class="slot active" data-block="grass"><kbd>1</kbd><i class="cube grass"></i>GRASS</div>
+      <div class="slot" data-block="wood"><kbd>2</kbd><i class="cube wood"></i>TIMBER</div>
+      <div class="slot" data-block="stone"><kbd>3</kbd><i class="cube stone"></i>STONE</div>
+      <div class="slot" data-block="brick"><kbd>4</kbd><i class="cube brick"></i>BRICK</div>
+      <div class="slot" data-block="leaf"><kbd>5</kbd><i class="cube leaf"></i>LEAF</div>
+    </div>
+  </div>
+  <div id="start"><div class="card"><div class="flag"><i></i></div><h1>BANGLA<br><span>BLOCKS</span></h1><p>Explore the delta, gather blocks, build a village<br>and find the lost red ball.</p><button id="play">PLAY NOW</button><small>WASD to move · Mouse to look · Left click place · Right click mine</small></div></div>
+  <div id="touch"><div class="stick" id="stick"><i></i></div><div class="actions"><b id="mine">MINE</b><b id="place">BUILD</b></div></div>
+<script>
+(() => {
+const canvas=document.getElementById('game'),ctx=canvas.getContext('2d');
+let W,H,DPR=1; function resize(){DPR=Math.min(devicePixelRatio||1,2);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0)} addEventListener('resize',resize);resize();
+const world={blocks:[],trees:[],river:[],houses:[]};
+function key(x,y,z,v){return x+','+y+','+z}
+const set=(x,y,z,v)=>world.blocks.push({x,y,z,v});
+for(let x=-13;x<=13;x++)for(let z=-13;z<=13;z++){let river=Math.abs(x)<2.1+Math.sin(z*.55)*.5;if(river){set(x,-1,z,'water')}else{let h=(x*x+z*z<25&&z<2)?1:0;set(x,h,z,'grass')}}
+// Village paths, houses, and landmark
+for(let x=-9;x<=9;x++)set(x,1,6,'brick');
+function house(cx,cz,c){for(let x=-2;x<=2;x++)for(let z=-2;z<=2;z++){if(x===-2||x===2||z===-2||z===2)set(cx+x,1,cz+z,c);set(cx+x,2,cz+z,c)}for(let y=1;y<=3;y++)set(cx, y, cz+3,'wood');set(cx,2,cz,'wood');}
+house(-7,-5,'brick'); house(7,-6,'brick');
+// Tin-roofed hut
+for(let x=-1;x<=1;x++)for(let z=-1;z<=1;z++)set(11+x,1,-1+z,'wood');
+for(let x=-10;x<=-4;x++)for(let z=-7;z<=-3;z++)set(x,3,z,'leaf');
+// Trees
+[[-11,-9],[11,7],[-12,8],[9,10],[-8,10],[12,-9],[4,9]].forEach(([x,z])=>{for(let y=1;y<5;y++)set(x,y,z,'wood');for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++)for(let dy=3;dy<=5;dy++)if(Math.abs(dx)+Math.abs(dz)+Math.abs(dy-4)<3)set(x+dx,dy,z+dz,'leaf')});
+// water lily and boat
+for(let x=-1;x<=1;x++)set(x,0,-8,'leaf'); set(4,1,1,'wood');set(5,1,1,'wood');set(6,1,1,'wood');
+const colors={grass:'#67a94f',wood:'#8d5c35',stone:'#859096',brick:'#b95a43',leaf:'#1f7a43',water:'#45aebd'};
+let cam={x:0,y:5,z:14,yaw:0,pitch:-.12},keys={},placed=0,selected='grass',started=false,last=performance.now(),bob=0;
+const rotX=(p,a)=>[p[0]*Math.cos(a)-p[2]*Math.sin(a),p[1],p[0]*Math.sin(a)+p[2]*Math.cos(a)];
+function project(x,y,z){let p=[x-cam.x,y-cam.y,z-cam.z];p=rotX(p,-cam.yaw);let cy=Math.cos(cam.pitch),sy=Math.sin(cam.pitch);let py=p[1]*cy-p[2]*sy,pz=p[1]*sy+p[2]*cy;p=[p[0],py,pz];if(p[2]>=-.2)return null;let f=Math.min(W,H)*.78,s=1/(-p[2]);return [W/2+p[0]*f*s,H/2-p[1]*f*s,s]}
+function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke()}}
+function shade(c,a){let n=parseInt(c.slice(1),16),r=(n>>16)&255,g=(n>>8)&255,b=n&255;return `rgb(${r*a|0},${g*a|0},${b*a|0})`}
+function drawCube(b){let s=.48,x=b.x,y=b.y,z=b.z,c=colors[b.v]||'#aaa';let pts=[[x-s,y-s,z-s],[x+s,y-s,z-s],[x+s,y+s,z-s],[x-s,y+s,z-s],[x-s,y-s,z+s],[x+s,y-s,z+s],[x+s,y+s,z+s],[x-s,y+s,z+s]];let pr=pts.map(p=>project(p[0],p[1],p[2])).filter(Boolean);if(pr.length<8)return;let faces=[{i:[0,1,2,3],f:shade(c,.72)},{i:[4,7,6,5],f:shade(c,.88)},{i:[0,4,5,1],f:shade(c,.58)},{i:[3,2,6,7],f:shade(c,1)}];faces.forEach(f=>poly(f.i.map(i=>pr[i]),f.f,'rgba(30,55,32,.16)'))}
+function drawScene(now){ctx.clearRect(0,0,W,H);let sky=ctx.createLinearGradient(0,0,0,H);sky.addColorStop(0,'#76bdcf');sky.addColorStop(.68,'#d9e3c3');sky.addColorStop(1,'#7cab73');ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);ctx.fillStyle='#f2efbb';ctx.globalAlpha=.8;ctx.beginPath();ctx.arc(W*.78,H*.15,28,0,7);ctx.fill();ctx.globalAlpha=1;
+  // distant village silhouettes
+  let sorted=[...world.blocks].sort((a,b)=>((b.z-a.z)*10)+((b.x-a.x)*.1));sorted.forEach(drawCube);
+  // player shadow
+  let sh=project(cam.x,cam.y-3.0,cam.z-.1);if(sh){ctx.fillStyle='rgba(30,70,45,.22)';ctx.beginPath();ctx.ellipse(sh[0],sh[1],18,6,0,0,7);ctx.fill()}
+}
+function loop(now){let dt=Math.min((now-last)/1000,.05);last=now;if(started){let speed=(keys.ShiftLeft?5:3)*dt;let sin=Math.sin(cam.yaw),cos=Math.cos(cam.yaw);let mx=((keys.d||keys.D?1:0)-(keys.a||keys.A?1:0)),mz=((keys.w||keys.W?1:0)-(keys.s||keys.S?1:0));cam.x+=(mx*cos-mz*sin)*speed;cam.z+=(-mx*sin-mz*cos)*speed;cam.x=Math.max(-12,Math.min(12,cam.x));cam.z=Math.max(-11,Math.min(11,cam.z));bob=(mx||mz)?Math.sin(now*.012)*.07:0;document.getElementById('stamina').style.width=(keys.ShiftLeft&& (mx||mz)?70:100)+'%'}drawScene(now);requestAnimationFrame(loop)}requestAnimationFrame(loop);
+addEventListener('keydown',e=>{keys[e.key]=true;keys[e.code]=true;if(/^Digit[1-5]$/.test(e.code)){select(+e.code.slice(-1)-1)}});addEventListener('keyup',e=>{keys[e.key]=false;keys[e.code]=false});
+canvas.addEventListener('mousemove',e=>{if(started&&document.pointerLockElement===canvas){cam.yaw-=e.movementX*.002;cam.pitch=Math.max(-.8,Math.min(.55,cam.pitch-e.movementY*.002))}});canvas.addEventListener('click',()=>{if(started&&document.pointerLockElement!==canvas)canvas.requestPointerLock()});
+function select(i){document.querySelectorAll('.slot').forEach((s,n)=>s.classList.toggle('active',n===i));selected=['grass','wood','stone','brick','leaf'][i]}
+document.querySelectorAll('.slot').forEach((s,i)=>s.addEventListener('click',()=>select(i)));
+canvas.addEventListener('contextmenu',e=>e.preventDefault());canvas.addEventListener('mousedown',e=>{if(!started)return;if(e.button===0)place();if(e.button===2)mine()});
+function place(){let dx=Math.sin(cam.yaw)*1.7,dz=Math.cos(cam.yaw)*1.7,x=Math.round(cam.x+dx),z=Math.round(cam.z-dz);world.blocks.push({x,y:1,z,v:selected});placed++;document.getElementById('progress').style.width=Math.min(100,placed/8*100)+'%';toast(placed>=8?'Village complete!':'Block placed!');if(placed===8){document.getElementById('taskText').textContent='Mission complete — beautiful village!'}}
+function mine(){let closest=null,dist=99;world.blocks.forEach(b=>{let d=Math.hypot(b.x-cam.x,b.z-cam.z);if(d<dist&&d<4&&b.v!=='water'){dist=d;closest=b}});if(closest){world.blocks.splice(world.blocks.indexOf(closest),1);toast('Block mined!')}}
+function toast(t){let el=document.getElementById('toast');el.textContent=t;el.classList.add('show');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('show'),1300)}
+document.getElementById('play').addEventListener('click',()=>{document.getElementById('start').style.display='none';started=true;canvas.requestPointerLock?.()});
+// Touch joystick and action buttons
+let joy={x:0,y:0};const stick=document.getElementById('stick'),knob=stick.querySelector('i');stick.addEventListener('pointerdown',e=>{stick.setPointerCapture(e.pointerId);joyMove(e)});stick.addEventListener('pointermove',e=>{if(e.buttons)joyMove(e)});stick.addEventListener('pointerup',()=>{joy.x=joy.y=0;knob.style.transform=''});function joyMove(e){let r=stick.getBoundingClientRect(),x=e.clientX-(r.left+r.width/2),y=e.clientY-(r.top+r.height/2),len=Math.hypot(x,y)||1,xn=x/Math.max(35,len),yn=y/Math.max(35,len);joy.x=xn;joy.y=yn;knob.style.transform=`translate(${xn*35}px,${yn*35}px)`}
+setInterval(()=>{if(started){if(joy.x||joy.y){let speed=.05,cy=Math.cos(cam.yaw),sy=Math.sin(cam.yaw);cam.x+=(-joy.x*sy-joy.y*cy)*speed;cam.z+=(-joy.x*cy+joy.y*sy)*speed}}},16);document.getElementById('place').addEventListener('click',place);document.getElementById('mine').addEventListener('click',mine);
+})();
+</script>
+</body>
+</html>
