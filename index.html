@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Minecraft of Bangladesh</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#7dccf2;font-family:system-ui,-apple-system,sans-serif;touch-action:none}canvas{display:block;width:100%;height:100%}
+#top{position:absolute;left:12px;right:12px;top:10px;height:46px;display:flex;align-items:center;justify-content:space-between;pointer-events:none;text-shadow:0 2px 3px #0008}.brand{background:#172718cc;color:white;border:3px solid #fff6;border-radius:10px;padding:7px 12px;font-weight:950;letter-spacing:.3px}.brand small{display:block;font-size:9px;color:#ffe46b;letter-spacing:1.5px}.stats{display:flex;gap:6px}.pill{background:#18291ecc;color:white;border:2px solid #fff7;border-radius:10px;padding:7px 9px;font-weight:900;font-size:12px}
+#cross{position:absolute;left:50%;top:50%;width:22px;height:22px;margin:-11px 0;pointer-events:none}.cross:before,.cross:after{content:"";position:absolute;background:#fff;box-shadow:0 0 2px #000}.cross:before{left:10px;top:0;width:2px;height:22px}.cross:after{left:0;top:10px;width:22px;height:2px}
+#hotbar{position:absolute;left:50%;bottom:18px;transform:translateX(-50%);display:flex;gap:5px}.slot{width:58px;height:58px;border:3px solid #fff8;border-radius:8px;background:#1b241ccc;box-shadow:inset 0 -7px #0002;color:white;display:flex;align-items:flex-end;justify-content:center;padding:4px;font-size:11px;font-weight:900;pointer-events:auto}.slot.active{border-color:#ffe36e;transform:translateY(-5px);background:#3a633dcc}.cubeicon{position:absolute;align-self:flex-start;margin-top:7px;width:25px;height:25px;border:2px solid #0005;box-shadow:10px 5px #0002}.grassicon{background:linear-gradient(#62a83c 38%,#6f4d2f 38%)}.woodicon{background:linear-gradient(90deg,#80502f 35%,#a96d3d 35%)}.brickicon{background:#b85c49}.leafficon{background:#2e7d35}.sandyicon{background:#dcbf75}
+#quest{position:absolute;right:12px;top:66px;width:210px;color:white;background:#172718cc;border:3px solid #fff5;border-radius:10px;padding:10px;font-size:12px}.questbar{height:7px;background:#0005;border-radius:5px;margin-top:7px;overflow:hidden}.questbar i{display:block;width:40%;height:100%;background:#79d94d}
+#joy{position:absolute;left:18px;bottom:25px;width:110px;height:110px;border-radius:50%;background:#ffffff22;border:3px solid #fff6;display:none}.knob{position:absolute;left:37px;top:37px;width:36px;height:36px;border-radius:50%;background:#fff9;box-shadow:0 3px 8px #0005}
+#action{position:absolute;right:18px;bottom:30px;width:74px;height:74px;border-radius:50%;background:#1e4e28cc;border:3px solid #fff8;color:white;font-weight:950;font-size:14px;display:none}
+#start{position:absolute;inset:0;background:linear-gradient(135deg,#9bd7a5cc,#65aadbcc);display:flex;align-items:center;justify-content:center;z-index:5}.card{width:min(420px,calc(100% - 30px));background:#18301eea;color:white;border:4px solid #fff8;border-radius:18px;text-align:center;padding:28px 24px;box-shadow:0 20px 60px #0005}.card h1{font-size:34px;margin:0 0 4px}.card p{color:#d7edda}.flag{display:inline-flex;width:76px;height:50px;border-radius:6px;overflow:hidden;border:2px solid #fff;margin:12px}.green{width:100%;height:100%;background:#006a4e}.red{position:absolute;width:30px;height:30px;border-radius:50%;background:#f42a41;transform:translate(23px,10px)}button.play{border:0;border-radius:10px;background:#75bd43;color:white;font-size:20px;font-weight:950;padding:14px 34px;box-shadow:0 5px #315e23;cursor:pointer}button.play:active{transform:translateY(3px);box-shadow:0 2px #315e23}.help{font-size:12px;margin-top:15px;color:#c9dfcc}
+@media(max-width:700px){#quest{right:8px;top:62px;width:170px}.brand{font-size:13px}.slot{width:48px;height:48px}.slot:nth-child(5){display:none}#hotbar{bottom:16px}.stats{display:none}#joy,#action{display:block}}
+</style></head>
+<body>
+<div id="start"><div class="card"><div style="position:relative;width:76px;margin:auto"><div class="flag"><div class="green"></div></div><div class="red"></div></div><h1>বাংলাদেশ</h1><p><b>MINECRAFT OF BANGLADESH</b><br>Build a village beside the mighty river.</p><button class="play" id="play">PLAY</button><div class="help">WASD / Arrow keys to move • Mouse to look • 1–5 to build</div></div></div>
+<div id="top"><div class="brand"><small>BLOCKLAND</small>Minecraft of Bangladesh</div><div class="stats"><div class="pill">🌾 <span id="wood">0</span></div><div class="pill">🏠 Village</div></div></div>
+<div id="quest"><b>📌 TODAY'S QUEST</b><br><span id="qt">Build 4 village blocks</span><div class="questbar"><i id="qbar"></i></div></div>
+<div id="cross" class="cross"></div>
+<div id="hotbar"><div class="slot active" data-i="0"><i class="cubeicon grassicon"></i>Grass</div><div class="slot" data-i="1"><i class="cubeicon woodicon"></i>Wood</div><div class="slot" data-i="2"><i class="cubeicon brickicon"></i>Brick</div><div class="slot" data-i="3"><i class="cubeicon leafficon"></i>Leaf</div><div class="slot" data-i="4"><i class="cubeicon sandyicon"></i>Sand</div></div>
+<div id="joy"><div class="knob"></div></div><button id="action">BUILD</button>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x89cff0);scene.fog=new THREE.Fog(0x89cff0,28,75);
+const camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,.1,1000);camera.position.set(0,7,14);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;document.body.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xccecff,0x557a3d,2));const sun=new THREE.DirectionalLight(0xfff1c4,2.4);sun.position.set(-25,35,20);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);scene.add(sun);
+const materials={grass:new THREE.MeshLambertMaterial({color:0x64a84a}),dirt:new THREE.MeshLambertMaterial({color:0x76512f}),wood:new THREE.MeshLambertMaterial({color:0x9b6338}),brick:new THREE.MeshLambertMaterial({color:0xb95c45}),leaf:new THREE.MeshLambertMaterial({color:0x2f8038}),sand:new THREE.MeshLambertMaterial({color:0xdac176}),water:new THREE.MeshLambertMaterial({color:0x2e91b8,transparent:true,opacity:.92}),roof:new THREE.MeshLambertMaterial({color:0x663d2b}),red:new THREE.MeshLambertMaterial({color:0xf0a400}),skin:new THREE.MeshLambertMaterial({color:0x9b6545})};
+const blocks=[];
+function block(x,y,z,type='grass',s=1){const g=new THREE.BoxGeometry(s,s,s);const m=new THREE.Mesh(g,materials[type]);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);blocks.push(m);return m}
+// voxel ground
+for(let x=-24;x<=24;x++)for(let z=-24;z<=24;z++){let river=z<-15||z>19;let channel=x>-20&&x<-17&&z>-14&&z<16;if(river||channel)block(x,-.5,z,'water',1);else block(x,-.5,z,(x+z)%7===0?'sand':'grass',1)}
+// village paths
+for(let z=-10;z<10;z+=2)for(let x=-12;x<13;x+=2)if(Math.abs(x)<12)block(x,-.05,z,'sand',.9);
+// houses
+function house(x,z,w=3,d=3,wall='brick'){for(let xx=0;xx<w;xx++)for(let zz=0;zz<d;zz++)for(let y=0;y<3;y++)block(x+xx,y+.5,z+zz,y===0?wall:wall);for(let xx=-1;xx<w+1;xx++)for(let zz=-1;zz<d+1;zz++)if(xx===-1||xx===w||zz===-1||zz===d)block(x+xx,3.5,z+zz,'roof');block(x+1,1,z-0.51,'wood')}
+house(-10,-7,4,3,'wood');house(4,-7,4,3,'brick');house(-8,5,3,3,'brick');
+// rice paddy fields
+for(let x=12;x<22;x+=2)for(let z=-8;z<12;z+=2){block(x,.1,z,'water',.95);for(let dz=-.35;dz<=.35;dz+=.7){const stalk=new THREE.Mesh(new THREE.CylinderGeometry(.03,.03,.7,5),materials.leaf);stalk.position.set(x+.5,dz,z+.5);scene.add(stalk)}}
+// palms
+function palm(x,z){block(x,1,z,'wood');block(x,2,z,'wood');block(x,3,z,'wood');for(let i=0;i<6;i++){const l=block(x+(i%2?1.5:-1.5),3.8,z+(i<3?1:-1),'leaf',1.2);l.rotation.z=(i%2)*.5}}
+palm(-14,-12);palm(12,-12);palm(-14,14);palm(20,14);
+// flag pole
+block(0,1,14,'wood');block(0,2,14,'wood');block(0,3,14,'wood');const flag=new THREE.Mesh(new THREE.PlaneGeometry(3,2),new THREE.MeshLambertMaterial({color:0x006a4e,side:THREE.DoubleSide}));flag.position.set(1.5,3.2,14);scene.add(flag);const bd=new THREE.Mesh(new THREE.CircleGeometry(.55,32),new THREE.MeshLambertMaterial({color:0xf42a41,side:THREE.DoubleSide}));bd.position.set(1.5,3.2,13.98);scene.add(bd);
+// rickshaw
+function rickshaw(x,z){const base=block(x,.5,z,'red',1);base.scale.set(1.7,.3,1);const wheelGeo=new THREE.TorusGeometry(.5,.08,6,16);for(const dx of [-.7,.7]){const w=new THREE.Mesh(wheelGeo,materials.wood);w.position.set(x+dx,.55,z-.8);w.rotation.y=Math.PI/2;scene.add(w)}const canopy=block(x,.1,z-.7,'wood',.9);canopy.scale.set(1.8,1.8,.1)}
+rickshaw(-3,10);rickshaw(14,2);
+// people
+function person(x,z,shirt){const body=new THREE.Mesh(new THREE.BoxGeometry(.55,1,.35),new THREE.MeshLambertMaterial({color:shirt}));body.position.set(x,1,z);body.castShadow=true;scene.add(body);const head=new THREE.Mesh(new THREE.SphereGeometry(.28,8,6),materials.skin);head.position.set(x,1.75,z);head.castShadow=true;scene.add(head)}
+person(-3,7,0xf2c94c);person(7,-3,0x5db5d8);person(10,8,0xffffff);
+// clouds
+for(let c=0;c<6;c++){const cloud=new THREE.Group();for(let i=0;i<4;i++){const s=new THREE.Mesh(new THREE.SphereGeometry(1.2,8,6),new THREE.MeshLambertMaterial({color:0xffffff}));s.position.x=i*1.2;cloud.add(s)}cloud.position.set(-25+c*10,19,-12-c);scene.add(cloud)}
+const keys={},yaw=0,pitch=-.08;let selected=0,placed=0,started=false;
+addEventListener('keydown',e=>{keys[e.code]=true;if(/^Digit[1-5]$/.test(e.code)){selected=+e.code.at(-1)-1;document.querySelectorAll('.slot').forEach((q,i)=>q.classList.toggle('active',i===selected))}});addEventListener('keyup',e=>keys[e.code]=false);
+let dragging=false,lastX=0,lastY=0;addEventListener('pointerdown',e=>{if(e.target.closest('.slot,#joy,#action'))return;dragging=true;lastX=e.clientX;lastY=e.clientY});addEventListener('pointermove',e=>{if(!dragging)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;lastX=e.clientX;lastY=e.clientY;camera.rotation.y-=dx*.003;camera.rotation.x-=dy*.003});addEventListener('pointerup',()=>dragging=false);
+document.querySelectorAll('.slot').forEach(s=>s.addEventListener('click',()=>{selected=+s.dataset.i;document.querySelectorAll('.slot').forEach((q,i)=>q.classList.toggle('active',i===selected))}));
+document.getElementById('play').onclick=()=>{document.getElementById('start').style.display='none';started=true};
+function place(){const types=['grass','wood','brick','leaf','sand'];const dir=new THREE.Vector3();camera.getWorldDirection(dir);const pos=camera.position.clone().add(dir.multiplyScalar(4));pos.x=Math.round(pos.x);pos.z=Math.round(pos.z);pos.y=Math.max(.5,Math.round(pos.y));block(pos.x,pos.y,pos.z,types[selected]);placed++;document.getElementById('wood').textContent=placed;document.getElementById('qbar').style.width=Math.min(100,40+placed*12)+'%';if(placed>=4)document.getElementById('qt').textContent='Village block complete!'}
+addEventListener('keydown',e=>{if(e.code==='KeyE'||e.code==='Space')place()});document.getElementById('action').onclick=place;
+// joystick
+const joy=document.getElementById('joy'),knob=joy.querySelector('.knob');let joyX=0,joyY=0,joyId=null;joy.addEventListener('pointerdown',e=>{joyId=e.pointerId;joy.setPointerCapture(e.pointerId)});joy.addEventListener('pointermove',e=>{if(e.pointerId!==joyId)return;let r=joy.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),len=Math.hypot(dx,dy)||1,scale=Math.min(38,len)/len;joyX=dx*scale/38;joyY=dy*scale/38;knob.style.transform=`translate(${dx*scale/len}px,${dy*scale/len}px)`});joy.addEventListener('pointerup',()=>{joyId=null;joyX=joyY=0;knob.style.transform=''});
+const clock=new THREE.Clock();function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.05);if(started){let speed=dt*5;let forward=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)+joyY*-1;let side=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0)+joyX;if(forward||side){const angle=camera.rotation.y;camera.position.x+=(-Math.sin(angle)*forward+Math.cos(angle)*side)*speed;camera.position.z+=(-Math.cos(angle)*forward-Math.sin(angle)*side)*speed;camera.position.x=Math.max(-23,Math.min(23,camera.position.x));camera.position.z=Math.max(-23,Math.min(23,camera.position.z))}}camera.position.y=4.2;camera.rotation.order='YXZ';renderer.render(scene,camera)}animate();
+</script></body></html>
